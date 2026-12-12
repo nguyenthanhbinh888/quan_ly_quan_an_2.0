@@ -1,0 +1,34 @@
+.mv-tabs,.mv-board header,.mv-board footer,.mv-dialog footer {
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+.mv-tabs {margin:16px 0}
+.mv-tabs button,.mv-board button,.mv-dialog button,.mv-notice {
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:10px 14px;
+  border:1px solid #d5ded9;background:white;color:#214e3a;border-radius:8px
+}
+.mv-tabs b {padding-left:5px}
+.mv-tabs button[aria-pressed=true],.mv-board button:first-of-type,.mv-dialog button:first-of-type,.mv-notice {
+  color:white;background:#214e3a;border-color:#214e3a
+}
+.mv-notice {position:fixed;right:18px;top:86px;z-index:100;box-shadow:0 4px 20px #182a2433}
+.mv-board button:disabled,.mv-dialog button:disabled {opacity:.55;cursor:default}
+.mv-board article,.mv-dialog {
+  margin:14px 0;background:white;border:1px solid #dae1dd;border-radius:14px;
+  padding:clamp(14px,2vw,24px);color:#17231d;overflow-wrap:anywhere;line-height:1.55
+}
+.mv-board header span {border-radius:24px;background:#edf4ef;padding:4px 12px;font-size:13px;color:#20543e}
+.mv-board strong {font-size:18px;margin-right:auto}
+.mv-board p,.mv-dialog p {color:#52635b;font-size:14px;margin:8px 0}
+.mv-lines {white-space:pre-wrap;padding:12px 0;margin:12px 0;border-block:1px solid #e3e8e6}
+.mv-dialog {margin:auto;width:min(94vw,470px);max-height:92dvh;box-sizing:border-box}
+.mv-dialog::backdrop {background:#10201977}
+.mv-dialog h2,.mv-dialog footer,.mv-dialog label {display:block;margin:14px 0}
+.mv-dialog footer {display:flex;margin-bottom:0}
+.mv-dialog :is(input:not([type=checkbox]),select,textarea) {width:100%;padding:10px;font:inherit;border:1px solid #bccdc4;border-radius:6px}
+.mv-dialog img {display:block;margin:auto}
+.mv-dialog [role=alert] {color:#9f321a}
+@media print {
+  body:has(.mv-print[open]) > :not(.mv-print), .mv-print footer {display:none!important}
+  .mv-print[open] {position:static;width:100%;height:auto;max-height:none;overflow:visible;border:0;padding:0;margin:0}
+  .mv-print::backdrop {background:transparent}
+}

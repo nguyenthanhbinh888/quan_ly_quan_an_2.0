@@ -5,6 +5,7 @@ import com.restaurant.enums.MenuItemStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class MenuItemResponse {
 
@@ -13,6 +14,7 @@ public class MenuItemResponse {
     private String categoryName;
     private String name;
     private String description;
+    private List<String> ingredients = List.of();
     private BigDecimal price;
     private String imageUrl;
     private MenuItemStatus status;
@@ -33,7 +35,7 @@ public class MenuItemResponse {
     }
 
     public static MenuItemResponse fromEntity(MenuItemEntity entity) {
-        return new MenuItemResponse(
+        MenuItemResponse response = new MenuItemResponse(
                 entity.getId(),
                 entity.getCategory().getId(),
                 entity.getCategory().getName(),
@@ -44,6 +46,12 @@ public class MenuItemResponse {
                 entity.getStatus(),
                 entity.getCreatedAt()
         );
+        response.ingredients = entity.getIngredients();
+        return response;
+    }
+
+    public List<String> getIngredients() {
+        return ingredients;
     }
 
     public Long getId() {

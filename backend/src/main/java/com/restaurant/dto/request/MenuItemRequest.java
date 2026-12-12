@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class MenuItemRequest {
 
@@ -18,6 +19,17 @@ public class MenuItemRequest {
     private String name;
 
     private String description;
+
+    @Size(max = 40, message = "Mỗi món có tối đa 40 nguyên liệu")
+    private List<@NotBlank @Size(max = 100) @jakarta.validation.constraints.Pattern(regexp = "[^\\r\\n]+") String> ingredients;
+
+    public List<String> getIngredients() {
+        return ingredients;
+    }
+
+    public void setIngredients(List<String> ingredients) {
+        this.ingredients = ingredients;
+    }
 
     @NotNull(message = "Đơn giá món ăn không được để trống")
     @DecimalMin(value = "0.0", inclusive = true, message = "Đơn giá món ăn không được nhỏ hơn 0")

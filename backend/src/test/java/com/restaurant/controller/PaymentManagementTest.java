@@ -254,8 +254,15 @@ class PaymentManagementTest {
 
         // Hủy đơn
         CancelOrderRequest cancelReq = new CancelOrderRequest("Khách đổi ý");
+        MvcResult adminLogin = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest("admin", "Admin123@"))))
+                .andExpect(status().isOk())
+                .andReturn();
+        String adminToken = objectMapper.readTree(adminLogin.getResponse().getContentAsString())
+                .path("data").path("token").asText();
         mockMvc.perform(post("/api/orders/" + orderId + "/cancel")
-                        .header("Authorization", "Bearer " + staffToken)
+                        .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(cancelReq)))
                 .andExpect(status().isOk());

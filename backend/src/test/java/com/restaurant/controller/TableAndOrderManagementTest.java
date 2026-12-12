@@ -283,7 +283,7 @@ class TableAndOrderManagementTest {
         // Hủy đơn
         CancelOrderRequest cancelReq = new CancelOrderRequest("Khách có việc đột xuất xin hủy");
         mockMvc.perform(post("/api/orders/" + orderId + "/cancel")
-                        .header("Authorization", "Bearer " + staffToken)
+                        .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(cancelReq)))
                 .andExpect(status().isOk())

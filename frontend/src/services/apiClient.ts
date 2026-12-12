@@ -28,7 +28,7 @@ export const removeAuthToken = (): void => {
   localStorage.removeItem(TOKEN_KEY)
 }
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
 
 export const getImageUrl = (url?: string | null): string => {
   if (!url || typeof url !== 'string' || !url.trim()) return ''
@@ -42,12 +42,13 @@ export const getImageUrl = (url?: string | null): string => {
 
 interface RequestOptions extends RequestInit {
   timeout?: number
+  anonymous?: boolean
 }
 
 export async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const { timeout = 10000, headers = {}, ...customConfig } = options
+  const { timeout = 10000, headers = {}, anonymous = false, ...customConfig } = options
 
-  const token = getAuthToken()
+  const token = anonymous ? null : getAuthToken()
   const defaultHeaders: Record<string, string> = {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -74,7 +75,7 @@ export async function request<T>(endpoint: string, options: RequestOptions = {})
 
     clearTimeout(timeoutId)
 
-    if (response.status === 401) {
+    if (!anonymous && response.status === 401) {
       removeAuthToken()
       window.dispatchEvent(new CustomEvent('auth:unauthorized'))
     }

@@ -43,7 +43,7 @@ Hệ thống hoạt động theo mô hình 3 lớp (3-tier Architecture):
 3. **MySQL Server 8.0:** Đang chạy tại cổng `3306`, thông tin cấu hình mặc định:
    * **Database:** `restaurant_management`
    * **User:** `root`
-   * **Password:** `123456`
+   * **Password:** `DB_PASSWORD`
    *(Nếu bạn dùng mật khẩu MySQL khác, chỉ cần chỉnh sửa tại file `backend/src/main/resources/application-local.properties`)*.
 
 ---
@@ -109,14 +109,9 @@ docker compose down
 
 ---
 
-## 4. Tài Khoản Đăng Nhập Mặc Định
+## 4. Tài khoản kiểm thử
 
-Dữ liệu mẫu đã được khởi tạo tự động qua Flyway Migration (`V3__seed_demo_data.sql`):
-
-| Tên Đăng Nhập | Mật Khẩu | Vai Trò (Role) | Chức Năng Chính |
-|---|---|---|---|
-| **`admin`** | **`Admin123@`** | **Quản Trị Viên (ADMIN)** | Toàn quyền xem Dashboard doanh thu, quản lý danh mục, thêm/sửa món ăn, đổi giá bán, xem lịch sử hóa đơn. |
-| **`staff01`** | **`Admin123@`** | **Nhân Viên (STAFF)** | Xem sơ đồ bàn, mở bàn, gọi món cho khách, in hóa đơn tạm tính, thu tiền mặt/chuyển khoản VietQR. |
+Chỉ bật `ALLOW_DEMO_ACCOUNTS=true` khi chạy thử backend cục bộ hoặc chạy kiểm thử tích hợp. Dữ liệu mẫu từ migration V2 bao gồm `admin` và `staff01`.
 
 ---
 
@@ -128,7 +123,7 @@ Sau khi khởi chạy thành công, hãy thực hiện kiểm tra nhanh các ch�
    * Truy cập: `http://localhost:8080/api/health`
    * Kết quả mong đợi: `{"success": true, "data": {"status": "UP", ...}}`
 2. **Đăng nhập hệ thống:**
-   * Truy cập `http://localhost:3000` -> Nhập `staff01` / `Admin123@`.
+   * Truy cập `http://localhost:3000` và đăng nhập bằng tài khoản đang hoạt động.
 3. **Thao tác nghiệp vụ POS:**
    * Chuyển sang mục **Sơ đồ bàn & POS** (`/pos`).
    * Chọn một bàn đang **Trống** (`Bàn 01`) -> Bấm **Mở bàn / Đặt món**.
@@ -146,12 +141,12 @@ Sau khi khởi chạy thành công, hãy thực hiện kiểm tra nhanh các ch�
 ### Sao lưu dữ liệu ra file SQL:
 Mở PowerShell tại thư mục bất kỳ:
 ```powershell
-mysqldump -u root -p123456 restaurant_management > backup_restaurant_db.sql
+mysqldump -u root -p restaurant_management > backup_restaurant_db.sql
 ```
 
 ### Phục hồi dữ liệu từ file sao lưu:
 ```powershell
-mysql -u root -p123456 restaurant_management < backup_restaurant_db.sql
+mysql -u root -p restaurant_management < backup_restaurant_db.sql
 ```
 
 ---

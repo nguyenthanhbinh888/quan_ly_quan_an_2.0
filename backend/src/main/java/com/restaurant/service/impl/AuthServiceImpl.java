@@ -8,6 +8,7 @@ import com.restaurant.exception.BadRequestException;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.repository.UserRepository;
 import com.restaurant.security.JwtTokenProvider;
+import com.restaurant.security.CustomUserDetailsService;
 import com.restaurant.service.AuthService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,15 +20,18 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final CustomUserDetailsService userDetailsService;
 
     public AuthServiceImpl(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtTokenProvider jwtTokenProvider
+            JwtTokenProvider jwtTokenProvider,
+            CustomUserDetailsService userDetailsService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenProvider = jwtTokenProvider;
+        this.userDetailsService = userDetailsService;
     }
 
     @Override
@@ -36,7 +40,8 @@ public class AuthServiceImpl implements AuthService {
         UserEntity user = userRepository.findByUsername(request.getUsername().trim())
                 .orElseThrow(() -> new BadRequestException("Tên đăng nhập hoặc mật khẩu không chính xác"));
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+        if (userDetailsService.isDemoAccountBlocked(user)
+                || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
             throw new BadRequestException("Tên đăng nhập hoặc mật khẩu không chính xác");
         }
 

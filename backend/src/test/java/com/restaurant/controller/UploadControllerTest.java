@@ -14,6 +14,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -33,12 +37,13 @@ class UploadControllerTest {
     @DisplayName("Upload ảnh hợp lệ và tải lại ảnh thành công")
     @WithMockUser(username = "admin", roles = {"ADMIN"})
     void testUploadAndServeImageSuccess() throws Exception {
-        byte[] dummyPng = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+        var png = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", png);
         MockMultipartFile file = new MockMultipartFile(
                 "file",
                 "pho_bo.png",
                 "image/png",
-                dummyPng
+                png.toByteArray()
         );
 
         MvcResult result = mockMvc.perform(multipart("/api/uploads").file(file))
@@ -63,8 +68,8 @@ class UploadControllerTest {
     void testUploadInvalidFileTypeRejected() throws Exception {
         MockMultipartFile file = new MockMultipartFile(
                 "file",
-                "script.exe",
-                "application/octet-stream",
+                "photo.png",
+                "image/png",
                 "malicious script content".getBytes()
         );
 

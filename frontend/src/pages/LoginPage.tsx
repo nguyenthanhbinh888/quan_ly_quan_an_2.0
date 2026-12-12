@@ -106,27 +106,33 @@ export const LoginPage: React.FC = () => {
           </Button>
         </form>
 
-        <div className="quick-login-box">
-          <span className="quick-login-title">Tài khoản demo (Click để tự động điền)</span>
-          <div className="quick-buttons">
-            <button
-              type="button"
-              className="quick-btn"
-              onClick={() => fillCredentials('admin', 'Admin123@')}
-              disabled={loading}
-            >
-              Admin (Quản trị viên)
-            </button>
-            <button
-              type="button"
-              className="quick-btn"
-              onClick={() => fillCredentials('staff01', 'Admin123@')}
-              disabled={loading}
-            >
-              Staff (Thu ngân)
-            </button>
+        <p style={{ textAlign: 'center', marginTop: '1rem' }}>
+          <a href="#/thuc-don">Xem thực đơn dành cho khách</a>
+        </p>
+
+        {import.meta.env.DEV && (
+          <div className="quick-login-box">
+            <span className="quick-login-title">Tài khoản demo (Click để tự động điền)</span>
+            <div className="quick-buttons">
+              <button
+                type="button"
+                className="quick-btn"
+                onClick={() => fillCredentials('admin', 'Admin123@')}
+                disabled={loading}
+              >
+                Admin (Quản trị viên)
+              </button>
+              <button
+                type="button"
+                className="quick-btn"
+                onClick={() => fillCredentials('staff01', 'Admin123@')}
+                disabled={loading}
+              >
+                Staff (Thu ngân)
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   )

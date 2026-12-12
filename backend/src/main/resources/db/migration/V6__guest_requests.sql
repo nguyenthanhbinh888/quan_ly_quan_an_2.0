@@ -1,0 +1,8 @@
+CREATE TABLE guest_requests (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    kind VARCHAR(16) NOT NULL,
+    customer_name VARCHAR(100) NOT NULL,
+    contact VARCHAR(160) NOT NULL,
+    details TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

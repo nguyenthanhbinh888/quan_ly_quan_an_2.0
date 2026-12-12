@@ -247,7 +247,7 @@ class RestaurantE2ETest {
 
         // Hủy đơn hàng
         mockMvc.perform(post("/api/orders/" + orderId + "/cancel")
-                        .header("Authorization", "Bearer " + staffToken)
+                        .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new CancelOrderRequest("Khách bận đột xuất"))))
                 .andExpect(status().isOk())

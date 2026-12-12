@@ -95,7 +95,11 @@ public class DashboardServiceImpl implements DashboardService {
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
             long dayCount = dayPayments.size();
 
-            result.add(new DailyRevenueResponse(cur, dayRevenue, dayCount));
+            var daily = new DailyRevenueResponse(cur, dayRevenue, dayCount);
+            daily.setTakeawayRevenue(dayPayments.stream()
+                    .filter(p -> p.getOrder().getOrderType() == com.restaurant.enums.OrderType.TAKEAWAY)
+                    .map(p -> p.getOrder().getFinalAmount()).reduce(BigDecimal.ZERO, BigDecimal::add));
+            result.add(daily);
             cur = cur.plusDays(1);
         }
 

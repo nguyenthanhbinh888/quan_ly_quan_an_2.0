@@ -38,6 +38,7 @@ export const MenuPage: React.FC = () => {
   // Item Modal State
   const [isItemModalOpen, setIsItemModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
+  const [ingredientText, setIngredientText] = useState('')
   const [itemFormData, setItemFormData] = useState({
     categoryId: 1,
     name: '',
@@ -99,6 +100,7 @@ export const MenuPage: React.FC = () => {
   // Open Create Item Modal
   const handleOpenCreateItem = () => {
     setEditingItem(null)
+    setIngredientText('')
     setItemFormData({
       categoryId: selectedCategoryId || (categories[0]?.id ?? 1),
       name: '',
@@ -113,6 +115,7 @@ export const MenuPage: React.FC = () => {
   // Open Edit Item Modal
   const handleOpenEditItem = (item: MenuItem) => {
     setEditingItem(item)
+    setIngredientText((item.ingredients ?? []).join('\n'))
     setItemFormData({
       categoryId: item.categoryId,
       name: item.name,
@@ -136,13 +139,19 @@ export const MenuPage: React.FC = () => {
       return
     }
 
+    const ingredients = ingredientText.split('\n').map(line => line.trim()).filter(Boolean)
+    if (ingredients.length > 40 || ingredients.some(name => name.length > 100)) {
+      alert('Vui lòng nhập tối đa 40 nguyên liệu, mỗi tên dài tối đa 100 ký tự.')
+      return
+    }
+    const payload = { ...itemFormData, ingredients }
     setActionLoading(true)
     try {
       if (editingItem) {
-        await menuService.updateMenuItem(editingItem.id, itemFormData)
+        await menuService.updateMenuItem(editingItem.id, payload)
         showToast(`Đã cập nhật món "${itemFormData.name}" thành công!`)
       } else {
-        await menuService.createMenuItem(itemFormData)
+        await menuService.createMenuItem(payload)
         showToast(`Đã thêm món "${itemFormData.name}" vào thực đơn!`)
       }
       setIsItemModalOpen(false)
@@ -563,6 +572,20 @@ export const MenuPage: React.FC = () => {
               value={itemFormData.description}
               onChange={(e) => setItemFormData({ ...itemFormData, description: e.target.value })}
             />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="item-ingredients">Nguyên liệu hiển thị cho khách</label>
+            <textarea
+              id="item-ingredients"
+              rows={3}
+              className="form-control"
+              aria-describedby="item-ingredients-help"
+              placeholder={'Thịt bò\nKhoai tây\nTiêu đen'}
+              value={ingredientText}
+              onChange={(e) => setIngredientText(e.target.value)}
+            />
+            <small id="item-ingredients-help">Mỗi dòng một nguyên liệu. Xóa dòng để bỏ nguyên liệu khỏi thực đơn khách.</small>
           </div>
 
           <div className="form-group">

@@ -15,6 +15,7 @@ export interface MenuItem {
   categoryName: string
   name: string
   description?: string
+  ingredients: string[]
   price: number
   imageUrl?: string
   status: MenuItemStatus
@@ -25,6 +26,7 @@ export interface CreateMenuItemPayload {
   categoryId: number
   name: string
   description?: string
+  ingredients?: string[]
   price: number
   imageUrl?: string
   status: MenuItemStatus

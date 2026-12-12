@@ -1,0 +1,116 @@
+.guest-menu {
+  --ink: #263c32;
+  --paper: #faf5eb;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 50% 42%, #fffdf8, var(--paper) 70%);
+  font-family: Inter, system-ui, sans-serif;
+}
+.gm-header, .gm-controls { display: flex; align-items: center; justify-content: space-between; }
+.gm-header { padding: 12px max(5vw, 20px); border-bottom: 1px solid #ded4c4; font-size: 14px; }
+.gm-wordmark, .gm-dish h1, .gm-dish strong, .gm-controls h2, .gm-message h1 { font-family: Georgia, serif; }
+.gm-wordmark { font-size: 28px; font-weight: 600; }
+.gm-stage { position: relative; height: clamp(210px, 29vw, 350px); }
+.gm-table {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: min(82%, 850px); height: 78%; overflow: hidden;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: #613c2a; box-shadow: 0 3px 0 #482e21, 0 8px 16px -8px #23171070;
+}
+.gm-wood {
+  position: absolute; width: 150%; aspect-ratio: 1; left: -25%; top: 0; translate: 0 -50%;
+  /* American Walnut Veneer, Poly Haven (CC0). */
+  background: linear-gradient(#522f1bc2, #522f1bc2),
+    #68452f url('../assets/american-walnut.jpg') center / cover no-repeat;
+  background-blend-mode: soft-light, normal;
+  transition: transform 700ms cubic-bezier(.22,.72,.19,1);
+}
+.gm-table::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, #ffe6b712, transparent 48%, #20110630);
+  box-shadow: inset 0 -2px 2px #efc29148;
+}
+.gm-plate, .gm-thumb { border-radius: 50%; background: #fffaf0; box-shadow: 0 2px 8px #46342130; overflow: hidden; }
+.gm-plate {
+  position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%);
+  width: clamp(170px, 22vw, 278px); aspect-ratio: 1.075; padding: clamp(13px, 1.65vw, 22px);
+  border: 1px solid #c6bba5;
+  background:
+    radial-gradient(ellipse closest-side, #e6ddcc 69%, #d3c7b1 77%, transparent 86%),
+    linear-gradient(145deg, #fffef6 12%, #faf6eb 46%, #e7dfcf 78%, #d2c8b7);
+  box-shadow: inset 1px 2px 2px #fffef8, inset -1px -2px 2px #b1a89499,
+    0 2px 1px #a99e8b, 1px 4px 4px #251b106b, 5px 11px 16px -6px #24190f82;
+}
+.gm-plate .gm-food img {
+  mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 83%, #000d 92%, transparent 100%);
+}
+.gm-food, .gm-monogram { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+.gm-food { animation: gm-arrive 550ms ease-out; }
+.gm-monogram { display: grid; place-items: center; background: #e8dec9; color: #766246; font: italic 2em Georgia, serif; }
+.gm-plate .gm-monogram { font-size: 64px; }
+.guest-menu img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gm-dish, .gm-message { text-align: center; padding: 24px 20px; }
+.gm-category { color: #7b593a; text-transform: uppercase; letter-spacing: .17em; font-size: 12px; }
+.gm-dish h1 { font-size: clamp(32px, 4vw, 58px); font-weight: 500; line-height: 1.13; margin: 9px 0; overflow-wrap: anywhere; }
+.gm-dish p { max-width: 60ch; margin: 12px auto; color: #635c50; }
+.gm-dish strong { display: block; margin-top: 16px; font-size: 23px; }
+.gm-selector { max-width: 1140px; margin: auto; padding: 8px 20px 32px; }
+.gm-controls h2 { font-size: 21px; font-weight: 500; margin: 0; }
+.gm-controls button, .gm-message button { padding: 6px 12px; border: 1px solid #cbbca6; border-radius: 20px; background: #fffaf2; margin-left: 6px; color: inherit; cursor: pointer; }
+.gm-controls button:disabled { opacity: .4; cursor: default; }
+.gm-strip { position: relative; display: flex; gap: 12px; overflow-x: auto; padding: 12px 2px; }
+.gm-card { flex: 0 0 clamp(210px, 23vw, 260px); display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid #dfd4c1; background: #fffaf3; color: inherit; border-radius: 10px; padding: 13px; font-size: 16px; cursor: pointer; }
+.gm-card[aria-pressed=true] { background: #eee1ca; border-color: #a18153; }
+.gm-card small { display: block; color: #6b5741; margin-top: 3px; }
+.gm-thumb { display: block; flex: 0 0 52px; height: 52px; }
+.guest-menu button:focus-visible { outline: 2px solid #346148; outline-offset: 2px; }
+@keyframes gm-arrive { from { opacity: .3; transform: rotate(-14deg) scale(.95); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gm-wood { transition: none; } .gm-food { animation: none; } }
+.gm-food { display:block }
+.guest-menu { --surface:#fffaf3; --soft:#efe3ce; --edge:#d3c4ac; --muted:#715e45; --accent:#775831; --on-accent:white }
+.guest-menu[data-theme=forest] { --paper:#162e26; --ink:#f3edda; --surface:#203d31; --soft:#334b38; --edge:#60735b; --muted:#d9cba7; --accent:#debf83; --on-accent:#17281f }
+.guest-menu[data-theme=wine] { --paper:#321e28; --ink:#fff0e5; --surface:#472633; --soft:#593244; --edge:#89596b; --muted:#e8cbb7; --accent:#e4be8c; --on-accent:#331923 }
+.guest-menu[data-theme]:not([data-theme=cream]) { background:var(--paper); color:var(--ink); color-scheme:dark }
+.guest-menu .gm-card,.guest-menu .gm-controls button,.gm-open-nav { background:var(--surface); border:1px solid var(--edge); color:var(--ink) }
+.guest-menu .gm-card[aria-pressed=true] { background:var(--soft); border-color:var(--accent) }
+.guest-menu .gm-dish p,.guest-menu .gm-category,.guest-menu .gm-card small { color:var(--muted) }
+.gm-open-nav { cursor:pointer; border-radius:24px; padding:9px 17px }
+.gm-dish .gm-open-nav { margin-top:14px }
+.gm-plate { cursor:pointer }
+.gm-dialog { box-sizing:border-box; margin:auto; position:fixed; color:var(--ink); background:var(--paper); width:min(520px,94vw); max-height:90dvh; overflow:auto; padding:36px; border:1px solid var(--edge); border-radius:18px; box-shadow:0 18px 70px #19191044 }
+.gm-dialog::backdrop { background:#23251c77; backdrop-filter:blur(4px) }
+.gm-dialog h2 { font:normal 34px/1.18 Georgia,serif; margin:8px 28px 24px 0; color:inherit }
+.gm-dialog h3 { margin:24px 0 12px }
+.gm-dialog p { color:var(--muted); line-height:1.7 }
+.gm-dialog button { cursor:pointer; color:inherit }
+.gm-dialog .gm-dismiss { position:absolute; top:12px; right:14px; border:1px solid var(--edge); background:var(--surface); border-radius:50%; width:34px; height:34px; font-size:22px }
+.gm-dialog.gm-drawer { margin:0 0 0 auto; border-radius:16px 0 0 16px; width:min(360px,94vw); height:100dvh; max-height:100dvh }
+.gm-drawer nav { margin:24px 0 }
+.gm-drawer nav button,.gm-hours div,.gm-total,.gm-order-dish { display:flex; align-items:center; justify-content:space-between; padding:14px 0; gap:10px; border-bottom:1px solid var(--edge) }
+.gm-drawer nav button { width:100%; background:transparent; border-width:0 0 1px; font:inherit }
+.gm-switch,.gm-step { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+.gm-switch button,.gm-step button { padding:6px 11px; border-radius:18px; border:1px solid var(--edge); background:var(--surface) }
+.gm-switch button[aria-pressed=true] { color:var(--on-accent); background:var(--accent) }
+.gm-dialog .gm-action { width:100%; margin-top:18px; padding:12px; background:var(--accent); color:var(--on-accent); border:0; border-radius:8px; font-weight:600 }
+.gm-ingredients { display:grid; grid-template-columns:1fr 1fr; padding:0; list-style:none; gap:8px }
+.gm-ingredients li,.gm-order-dish { padding:12px; border-radius:8px; background:var(--soft) }
+.gm-ingredients li { overflow-wrap:anywhere }
+.gm-ingredients li::first-letter { text-transform:uppercase }
+.gm-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px }
+.gm-dialog label { display:grid; gap:5px; font-size:14px; margin-top:12px; min-width:0 }
+.gm-dialog :is(input,select,textarea) { width:100%; min-width:0; padding:9px; font:inherit; border:1px solid var(--edge); border-radius:6px; background:var(--surface); color:var(--ink) }
+.gm-order-dish img { width:54px; height:54px; border-radius:50% }
+.gm-order-dish strong {flex:1;overflow-wrap:anywhere}
+.gm-order-dish span {white-space:nowrap}
+.gm-dialog .gm-total + .gm-order-dish,.gm-dialog .gm-total + .gm-open-nav {margin-top:12px}
+.gm-dialog form > fieldset > div:has(.gm-order-dish) {margin-bottom:12px}
+@media(max-width:430px){
+  .gm-header {gap:6px;padding:12px;flex-wrap:wrap}
+  .gm-header .gm-open-nav {padding:8px 10px;font-size:12px}
+  .gm-header .gm-wordmark {font-size:22px}
+  .gm-order-dish {font-size:14px}
+  .gm-order-dish img {width:38px;height:38px}
+}
+.gm-hours dd { margin:0 }
+@media(max-width:480px){.gm-dialog {padding:26px 18px}.gm-form-grid {grid-template-columns:1fr}}

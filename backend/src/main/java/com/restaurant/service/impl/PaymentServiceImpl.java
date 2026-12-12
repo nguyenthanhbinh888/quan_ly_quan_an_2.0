@@ -76,15 +76,15 @@ public class PaymentServiceImpl implements PaymentService {
         UserEntity currentUser = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin người dùng: " + username));
 
-        OrderEntity order = orderRepository.findById(request.getOrderId())
+        OrderEntity order = orderRepository.findForUpdate(request.getOrderId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với ID: " + request.getOrderId()));
 
         if (order.getStatus() == OrderStatus.PAID || paymentRepository.existsByOrderId(order.getId())) {
             throw new ConflictException("Đơn hàng '" + order.getOrderCode() + "' đã được thanh toán trước đó");
         }
 
-        if (order.getStatus() != OrderStatus.PENDING) {
-            throw new BadRequestException("Chỉ có thể thanh toán đơn hàng có trạng thái PENDING. Trạng thái hiện tại: " + order.getStatus());
+        if (order.getStatus() != OrderStatus.PENDING && order.getStatus() != OrderStatus.READY) {
+            throw new BadRequestException("Đơn hàng chưa sẵn sàng thanh toán hoặc đã hủy.");
         }
 
         if (order.getItems().isEmpty()) {
@@ -112,6 +112,9 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentEntity savedPayment = paymentRepository.save(payment);
 
         // 2. Chuyển trạng thái đơn hàng sang PAID
+        if (order.getStatus() == OrderStatus.READY) {
+            order.getItems().forEach(item -> item.setStatus(com.restaurant.enums.OrderItemStatus.SERVED));
+        }
         order.setStatus(OrderStatus.PAID);
         orderRepository.save(order);
 

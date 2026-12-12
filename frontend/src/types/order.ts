@@ -1,5 +1,5 @@
 export type OrderType = 'DINE_IN' | 'TAKEAWAY';
-export type OrderStatus = 'PENDING' | 'PAID' | 'CANCELLED';
+export type OrderStatus = 'PENDING' | 'PREPARING' | 'READY' | 'PAID' | 'CANCELLED';
 export type OrderItemStatus = 'PENDING' | 'COOKING' | 'SERVED' | 'CANCELLED';
 
 export interface OrderItem {

@@ -8,6 +8,10 @@ public class DailyRevenueResponse {
     private LocalDate date;
     private BigDecimal revenue;
     private Long orderCount;
+    private BigDecimal takeawayRevenue = BigDecimal.ZERO;
+
+    public BigDecimal getTakeawayRevenue() { return takeawayRevenue; }
+    public void setTakeawayRevenue(BigDecimal value) { takeawayRevenue = value; }
 
     public DailyRevenueResponse() {
     }

@@ -1,4 +1,4 @@
-import { getAuthToken } from './apiClient'
+import { BASE_URL, getAuthToken } from './apiClient'
 
 export interface UploadResult {
   url: string
@@ -7,8 +7,6 @@ export interface UploadResult {
   size: number
   contentType: string
 }
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
 
 export const uploadService = {
   async uploadImage(file: File): Promise<UploadResult> {

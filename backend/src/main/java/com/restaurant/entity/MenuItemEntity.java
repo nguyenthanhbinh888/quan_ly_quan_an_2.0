@@ -4,6 +4,7 @@ import com.restaurant.enums.MenuItemStatus;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "menu_items")
@@ -22,6 +23,17 @@ public class MenuItemEntity {
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "ingredients", columnDefinition = "TEXT")
+    private String ingredientLines;
+
+    public List<String> getIngredients() {
+        return ingredientLines == null ? List.of() : ingredientLines.lines().toList();
+    }
+
+    public void setIngredients(List<String> ingredients) {
+        ingredientLines = String.join("\n", ingredients.stream().map(String::strip).distinct().toList());
+    }
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;

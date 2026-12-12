@@ -83,7 +83,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login", "/api/health", "/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/uploads/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/public/menu", "/api/uploads/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/public/requests").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/public/takeaway").permitAll()
                         .requestMatchers(HttpMethod.HEAD, "/api/uploads/**").permitAll()
                         .anyRequest().authenticated()
                 )

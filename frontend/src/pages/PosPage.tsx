@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { PickupBoard } from './PickupBoard';
 import { useAuth } from '../context/AuthContext';
 import { DiningTable, DiningTableRequest, TableStatus } from '../types/table';
 import { Order } from '../types/order';
@@ -32,7 +33,9 @@ import {
   IconClock,
 } from '../components/common/Icons';
 
-export const PosPage: React.FC = () => {
+export const PosPage: React.FC = () => <PickupBoard tables={<TablePos />} />
+
+const TablePos: React.FC = () => {
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
 

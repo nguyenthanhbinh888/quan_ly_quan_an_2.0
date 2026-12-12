@@ -10,6 +10,7 @@ export interface DashboardSummary {
 export interface DailyRevenue {
   date: string
   revenue: number
+  takeawayRevenue: number
   orderCount: number
 }
 

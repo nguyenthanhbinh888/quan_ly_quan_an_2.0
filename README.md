@@ -43,12 +43,12 @@ quan_ly_quan_an/
 
 ---
 
-## 4. Tài khoản kiểm thử mặc định (Local Test Accounts)
+## 4. Cấu hình bảo mật
 
-| Tài khoản (Username) | Mật khẩu (Password) | Vai trò (Role) | Quyền hạn |
-|---|---|---|---|
-| `admin` | `Admin123@` | `ADMIN` | Toàn quyền quản trị thực đơn, bàn, nhân viên, báo cáo |
-| `staff01` | `Admin123@` | `STAFF` | Nhân viên phục vụ gọi món, mở bàn, kiểm tra đơn |
+- Sao chép `.env.example` thành `.env` tại thư mục gốc và điền `DB_PASSWORD`, `JWT_SECRET`. Dùng mật khẩu MySQL hiện tại nếu giữ volume cũ. Khóa JWT phải ở dạng Base64 và giải mã ra ít nhất 32 byte. Đặt `COMPOSE_JWT_SECRET` nếu Docker Compose dùng khóa riêng.
+- Spring Boot với profile `local`, Vite và Docker Compose đều đọc cấu hình từ thư mục gốc. Khi chạy trực tiếp, Vite dùng `VITE_API_BASE_URL`. Docker Compose đưa cả giao diện và API qua Nginx tại `127.0.0.1:3000` theo mặc định. Có thể đổi địa chỉ lắng nghe bằng `FRONTEND_BIND_ADDRESS`.
+- Khi chạy demo hoặc kiểm thử tích hợp trên máy riêng, có thể đặt `ALLOW_DEMO_ACCOUNTS=true` để mở tài khoản mẫu `admin` và `staff01`. Khi triển khai thật, dùng tài khoản đã được cấp riêng và đặt proxy HTTPS trước giao diện.
+- Nếu chạy bằng JAR, hãy đóng gói lại backend sau khi cập nhật mã nguồn.
 
 ---
 

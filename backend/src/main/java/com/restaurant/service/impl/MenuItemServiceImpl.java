@@ -69,6 +69,9 @@ public class MenuItemServiceImpl implements MenuItemService {
         entity.setCategory(category);
         entity.setName(request.getName().trim());
         entity.setDescription(request.getDescription());
+        if (request.getIngredients() != null) {
+            entity.setIngredients(request.getIngredients());
+        }
         entity.setPrice(request.getPrice());
         entity.setImageUrl(request.getImageUrl());
         entity.setStatus(request.getStatus() != null ? request.getStatus() : MenuItemStatus.AVAILABLE);
@@ -97,6 +100,9 @@ public class MenuItemServiceImpl implements MenuItemService {
         entity.setCategory(category);
         entity.setName(request.getName().trim());
         entity.setDescription(request.getDescription());
+        if (request.getIngredients() != null) {
+            entity.setIngredients(request.getIngredients());
+        }
         entity.setPrice(request.getPrice());
         entity.setImageUrl(request.getImageUrl());
         if (request.getStatus() != null) {

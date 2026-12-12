@@ -26,9 +26,9 @@ export const ImageUploadPicker: React.FC<ImageUploadPickerProps> = ({
 
   const handleFile = async (file: File) => {
     // Client-side validation
-    const validTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+    const validTypes = ['image/png', 'image/jpeg', 'image/gif']
     if (!validTypes.includes(file.type)) {
-      setUploadError('Định dạng tệp không được hỗ trợ. Vui lòng chọn ảnh PNG, JPG, JPEG, WEBP hoặc GIF.')
+      setUploadError('Định dạng tệp không được hỗ trợ. Vui lòng chọn ảnh PNG, JPG, JPEG hoặc GIF.')
       return
     }
 
@@ -117,7 +117,7 @@ export const ImageUploadPicker: React.FC<ImageUploadPickerProps> = ({
         type="file"
         ref={fileInputRef}
         onChange={handleFileInputChange}
-        accept="image/png,image/jpeg,image/webp,image/gif"
+        accept="image/png,image/jpeg,image/gif"
         style={{ display: 'none' }}
         disabled={disabled || isUploading}
       />
@@ -207,7 +207,7 @@ export const ImageUploadPicker: React.FC<ImageUploadPickerProps> = ({
               <p className="dropzone-title">
                 <span>Nhấn để chọn ảnh từ máy</span> hoặc kéo thả vào đây
               </p>
-              <p className="dropzone-hint">Hỗ trợ PNG, JPG, JPEG, WEBP, GIF (Tối đa 5MB)</p>
+              <p className="dropzone-hint">Hỗ trợ PNG, JPG, JPEG, GIF (Tối đa 5MB)</p>
             </>
           )}
         </div>

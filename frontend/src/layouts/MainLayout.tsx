@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { PickupFeed, usePickupFeed } from '../context/Takeaway'
 import { useAuth } from '../context/AuthContext'
 import { useRouter } from '../context/RouterContext'
 import { Badge } from '../components/common/Badge'
@@ -18,8 +19,10 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
   const { user, isAdmin, logout } = useAuth()
   const { path, navigate } = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const feed = usePickupFeed()
 
   const menuItems = [
+    { path: '/guest-requests', label: 'Yêu cầu của khách' + (feed.pending ? ' ('+feed.pending+')' : ''), icon: <IconReceipt size={18} /> },
     { path: '/', label: 'Tổng quan', icon: <IconDashboard size={18} /> },
     { path: '/pos', label: 'Sơ đồ bàn & POS', icon: <IconTable size={18} /> },
     { path: '/menu', label: 'Quản lý Thực đơn', icon: <IconMenu size={18} /> },
@@ -137,7 +140,10 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
         )}
 
         {/* Main Content Area */}
-        <main className="content-area">{children}</main>
+        <main className="content-area">
+          {feed.notice && <button className="mv-notice" aria-live="polite" onClick={()=>navigate('/guest-requests')}>{feed.notice} →</button>}
+          <PickupFeed.Provider value={feed}>{children}</PickupFeed.Provider>
+        </main>
       </div>
     </div>
   )

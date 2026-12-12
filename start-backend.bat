@@ -1,7 +1,7 @@
 @echo off
 title Restaurant Management - Backend Server
 echo ========================================================
-echo   KHOI CHAY BACKEND SPRING BOOT (PORT 8080)
+echo   KHOI CHAY BACKEND SPRING BOOT (PORT theo .env)
 echo ========================================================
 cd /d "%~dp0backend"
 

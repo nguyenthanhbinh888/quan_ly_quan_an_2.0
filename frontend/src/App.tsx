@@ -6,6 +6,8 @@ import { LoginPage } from './pages/LoginPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { PosPage } from './pages/PosPage'
 import { MenuPage } from './pages/MenuPage'
+import { GuestMenu } from './pages/GuestMenu'
+import { GuestRequestsPage } from './pages/GuestRequestsPage'
 import { OrdersPage } from './pages/OrdersPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { LoadingSpinner } from './components/common/LoadingSpinner'
@@ -13,6 +15,8 @@ import { LoadingSpinner } from './components/common/LoadingSpinner'
 const AppRouter: React.FC = () => {
   const { isAuthenticated, loading } = useAuth()
   const { path } = useRouter()
+
+  if (path === '/thuc-don') return <GuestMenu />
 
   if (loading) {
     return <LoadingSpinner text="Đang khởi tạo phiên làm việc..." fullPage />
@@ -42,6 +46,9 @@ const AppRouter: React.FC = () => {
       break
     case '/reports':
       pageContent = <DashboardPage />
+      break
+    case '/guest-requests':
+      pageContent = <GuestRequestsPage />
       break
     default:
       pageContent = <NotFoundPage />

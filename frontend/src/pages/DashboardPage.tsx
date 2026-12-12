@@ -105,6 +105,7 @@ export const DashboardPage: React.FC = () => {
   // Aggregate calculations for chart
   const maxRevenue = Math.max(...revenueData.map((d) => d.revenue), 1)
   const totalPeriodRevenue = revenueData.reduce((sum, item) => sum + item.revenue, 0)
+  const takeawayRevenue = revenueData.reduce((sum, item) => sum + (item.takeawayRevenue ?? 0), 0)
   const totalPeriodOrders = revenueData.reduce((sum, item) => sum + item.orderCount, 0)
   const avgDailyRevenue = revenueData.length > 0 ? Math.round(totalPeriodRevenue / revenueData.length) : 0
 
@@ -253,6 +254,10 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               <div className="revenue-chart-box">
+                <div className="chart-period-summary">
+                  <div className="period-stat-item"><span className="period-stat-label">Tại bàn</span><strong>{formatCurrency(totalPeriodRevenue - takeawayRevenue)}</strong></div>
+                  <div className="period-stat-item"><span className="period-stat-label">Mang về</span><strong>{formatCurrency(takeawayRevenue)}</strong></div>
+                </div>
                 {/* Summary numbers for selected period */}
                 <div className="chart-period-summary">
                   <div className="period-stat-item">

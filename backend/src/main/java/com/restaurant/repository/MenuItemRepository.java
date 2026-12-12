@@ -11,6 +11,17 @@ import java.util.List;
 
 @Repository
 public interface MenuItemRepository extends JpaRepository<MenuItemEntity, Long> {
+    @org.springframework.data.jpa.repository.Query("""
+            select new com.restaurant.dto.response.PublicDish(
+                m.id, m.name, c.name, m.description, m.price, m.imageUrl, m.ingredientLines)
+            from MenuItemEntity m join m.category c
+            where m.isDeleted = false and c.isDeleted = false
+              and c.active = true and m.status = :status
+            order by c.displayOrder, c.name, m.name, m.id
+            """)
+    List<com.restaurant.dto.response.PublicDish> findPublicDishes(
+            @org.springframework.data.repository.query.Param("status") MenuItemStatus status);
+
     List<MenuItemEntity> findByCategoryId(Long categoryId);
     List<MenuItemEntity> findByCategoryIdAndIsDeletedFalse(Long categoryId);
     Page<MenuItemEntity> findByStatus(MenuItemStatus status, Pageable pageable);
