@@ -76,6 +76,10 @@ Thumbs.db
 tmp/
 temp/
 
+# Local build scripts
+build_*.py
+generate_*.py
+
 # Uploaded assets
 **/uploads/*
 !**/uploads/.gitkeep
