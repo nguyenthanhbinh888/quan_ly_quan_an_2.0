@@ -3,9 +3,8 @@ package com.restaurant.controller;
 import com.restaurant.dto.response.ApiResponse;
 import com.restaurant.dto.response.FileUploadResponse;
 import com.restaurant.exception.BadRequestException;
-import org.springframework.beans.factory.annotation.Value;
+import com.restaurant.service.ImageStorage;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,11 +17,6 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.LinkOption;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
@@ -47,15 +41,10 @@ public class UploadController {
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024;
     private static final long MAX_IMAGE_PIXELS = 16_000_000;
 
-    private final Path uploadDir;
+    private final ImageStorage storage;
 
-    public UploadController(@Value("${app.upload.dir:uploads}") String uploadDirPath) {
-        this.uploadDir = Paths.get(uploadDirPath).toAbsolutePath().normalize();
-        try {
-            Files.createDirectories(this.uploadDir);
-        } catch (IOException e) {
-            throw new RuntimeException("Không thể khởi tạo thư mục lưu trữ file: " + uploadDirPath, e);
-        }
+    public UploadController(ImageStorage storage) {
+        this.storage = storage;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -79,10 +68,8 @@ public class UploadController {
         String extension = detectImageExtension(file);
         MediaType mediaType = IMAGE_TYPES.get(extension.substring(1));
         String uniqueFilename = UUID.randomUUID().toString() + extension;
-        Path targetLocation = this.uploadDir.resolve(uniqueFilename).normalize();
-
-        try (var input = file.getInputStream()) {
-            Files.copy(input, targetLocation);
+        try {
+            storage.save(uniqueFilename, file);
         } catch (IOException e) {
             throw new RuntimeException("Lỗi khi lưu file ảnh: " + e.getMessage(), e);
         }
@@ -125,28 +112,17 @@ public class UploadController {
     }
 
     @GetMapping("/{filename:.+}")
-    public ResponseEntity<Resource> serveFile(@PathVariable String filename) {
-        try {
-            Path filePath = this.uploadDir.resolve(filename).normalize();
-            if (!filePath.startsWith(this.uploadDir)) {
-                throw new BadRequestException("Đường dẫn file không hợp lệ");
-            }
-
-            int dot = filename.lastIndexOf('.');
-            MediaType mediaType = dot < 0 ? null : IMAGE_TYPES.get(filename.substring(dot + 1));
-            if (mediaType == null || !Files.isRegularFile(filePath, LinkOption.NOFOLLOW_LINKS)) {
-                return ResponseEntity.notFound().build();
-            }
-
-            Resource resource = new UrlResource(filePath.toUri());
-            return ResponseEntity.ok()
-                    .contentType(mediaType)
-                    .header("X-Content-Type-Options", "nosniff")
-                    .header("Content-Security-Policy", "default-src 'none'; sandbox")
-                    .header(HttpHeaders.CACHE_CONTROL, "public, max-age=2592000")
-                    .body(resource);
-        } catch (MalformedURLException e) {
-            return ResponseEntity.badRequest().build();
+    public ResponseEntity<Resource> serveFile(@PathVariable String filename) throws IOException {
+        int dot = filename.lastIndexOf('.');
+        MediaType mediaType = dot < 0 ? null : IMAGE_TYPES.get(filename.substring(dot + 1));
+        if (mediaType == null) {
+            return ResponseEntity.notFound().build();
         }
+        return storage.find(filename).map(resource -> ResponseEntity.ok()
+                .contentType(mediaType)
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "default-src 'none'; sandbox")
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=2592000")
+                .body(resource)).orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

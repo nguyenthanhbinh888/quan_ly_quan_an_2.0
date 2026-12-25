@@ -7,6 +7,11 @@
 .env.*
 !.env.example
 *.env
+.vercel/
+*.pem
+*.key
+*.p12
+*.jks
 application-local.properties
 application-local.yml
 application-secret.properties

@@ -1,2 +1,11 @@
 .env
 .env.*
+target
+uploads
+*.log
+*.pem
+*.key
+*.p12
+src/test
+src/main/resources/application-local.*
+src/main/resources/application-secret.*

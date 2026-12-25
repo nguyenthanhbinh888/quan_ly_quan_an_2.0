@@ -28,7 +28,9 @@ export const removeAuthToken = (): void => {
   localStorage.removeItem(TOKEN_KEY)
 }
 
-export const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
+export const BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/+$/, '')
+// Render Free can take about a minute to wake on the first request.
+const DEFAULT_TIMEOUT = BASE_URL.includes('.onrender.com/') ? 90000 : 10000
 
 export const getImageUrl = (url?: string | null): string => {
   if (!url || typeof url !== 'string' || !url.trim()) return ''
@@ -46,7 +48,7 @@ interface RequestOptions extends RequestInit {
 }
 
 export async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const { timeout = 10000, headers = {}, anonymous = false, ...customConfig } = options
+  const { timeout = DEFAULT_TIMEOUT, headers = {}, anonymous = false, ...customConfig } = options
 
   const token = anonymous ? null : getAuthToken()
   const defaultHeaders: Record<string, string> = {

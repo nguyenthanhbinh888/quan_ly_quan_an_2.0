@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useRouter } from '../context/RouterContext'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
+import { BASE_URL } from '../services/apiClient'
 
 export const DashboardPlaceholder: React.FC = () => {
   const { user } = useAuth()
@@ -14,8 +15,7 @@ export const DashboardPlaceholder: React.FC = () => {
   const checkHealth = async () => {
     setChecking(true)
     try {
-      const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
-      const res = await fetch(`${baseUrl}/health`)
+      const res = await fetch(`${BASE_URL}/health`)
       if (res.ok) {
         const json = await res.json()
         setHealthStatus('ONLINE')

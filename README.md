@@ -81,7 +81,7 @@ Tại thư mục gốc dự án:
    docker compose up -d
    ```
 
-*Xem chi tiết hướng dẫn vận hành, sao lưu và xử lý sự cố tại:* [`docs/DEPLOYMENT.md`](file:///c:/Users/Admin/.gemini/antigravity-ide/scratch/quan_ly_quan_an/docs/DEPLOYMENT.md).
+Xem [hướng dẫn vận hành local](docs/DEPLOYMENT.md) hoặc [triển khai MySQL lên Aiven, Spring Boot lên Render và React lên Vercel](docs/HOSTING.md).
 
 ---
 
