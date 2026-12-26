@@ -1,4 +1,5 @@
 export const stages = {
+  SEATED: ['Đang phục vụ','At table'],
   PENDING: ['Chờ xác nhận','Awaiting confirmation'],
   PREPARING: ['Đang chuẩn bị','Preparing'],
   READY: ['Sẵn sàng nhận món','Ready for pickup'],
@@ -8,6 +9,8 @@ export const stages = {
 } as const
 
 export type Pickup = {
+  service:'DINE_IN'|'PICKUP'
+  table_name?:string
   id:number
   stage:keyof typeof stages
   customer_name:string

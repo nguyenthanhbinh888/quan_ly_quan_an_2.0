@@ -50,7 +50,13 @@ export function GuestPanels({ panel, open, en, language, theme, setTheme, dish, 
   const ingredients = dish?.ingredients ?? []
   const party = panel === 'booking' || panel === 'event'
   const field = (name: string, label: string, type = 'text') =>
-    <label>{label}<input name={name} type={type} required maxLength={name === 'name' ? 100 : 160} /></label>
+    <label>{label}<input name={name} type={type} required maxLength={name === 'name' ? 100 : 160}
+      {...(type === 'tel' && {
+        pattern: '(?:0|\\+84)(?:[35789][0-9]{8}|2[0-9]{9})',
+        placeholder: '0901234567',
+        title: t('Số điện thoại Việt Nam bắt đầu bằng 0 hoặc +84, không có khoảng trắng','Vietnamese phone number starting with 0 or +84, without spaces'),
+        autoComplete: 'tel',
+      })} /></label>
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (state === 'sending') return

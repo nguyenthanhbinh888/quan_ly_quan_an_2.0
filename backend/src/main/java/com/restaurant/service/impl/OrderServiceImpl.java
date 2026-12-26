@@ -58,10 +58,10 @@ public class OrderServiceImpl implements OrderService {
             if (request.getTableId() == null) {
                 throw new BadRequestException("Vui lòng chọn bàn ăn khi tạo đơn tại bàn (DINE_IN)");
             }
-            table = diningTableRepository.findById(request.getTableId())
+            table = diningTableRepository.findForUpdate(request.getTableId())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy bàn ăn với ID: " + request.getTableId()));
 
-            if (orderRepository.existsByTableIdAndStatus(table.getId(), OrderStatus.PENDING)) {
+            if (table.getStatus() == TableStatus.OCCUPIED || orderRepository.existsByTableIdAndStatus(table.getId(), OrderStatus.PENDING)) {
                 throw new BadRequestException("Bàn " + table.getCode() + " hiện đã có đơn hàng đang hoạt động");
             }
 

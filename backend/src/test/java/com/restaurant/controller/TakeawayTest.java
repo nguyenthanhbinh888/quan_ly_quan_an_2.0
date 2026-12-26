@@ -22,6 +22,55 @@ class TakeawayTest {
     @Autowired JwtTokenProvider tokens;
     @Autowired jakarta.persistence.EntityManager entityManager;
     @Autowired com.restaurant.service.DashboardService dashboard;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate db;
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false,true})
+    void dineInLifecycle(boolean legacy) throws Exception {
+        var auth = "Bearer " + tokens.generateToken("staff01","STAFF");
+        var menu = json.readTree(mvc.perform(get("/api/public/menu")).andReturn().getResponse().getContentAsByteArray()).get("data");
+        var body = """
+                {"kind":"ORDER","name":"Test","contact":"+84900000000","pickup":"DINE_IN","note":"Không cay",
+                 "items":[{"dishId":%d,"quantity":2},{"dishId":%d,"quantity":1}]}
+                """.formatted(menu.get(0).get("id").asLong(),menu.get(1).get("id").asLong());
+        mvc.perform(post("/api/public/requests").contentType(MediaType.APPLICATION_JSON)
+                .content(body.replace("+84900000000","0900000000Aa!"))).andExpect(status().isBadRequest());
+        var result = mvc.perform(post("/api/public/requests").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated()).andReturn();
+        var data = json.readTree(result.getResponse().getContentAsByteArray()).get("data");
+        long id = data.get("id").asLong();
+        if (legacy) db.update("DELETE FROM guest_request_items WHERE request_id=?",id);
+        var route = "/api/takeaway/" + id;
+        var table = db.queryForObject("SELECT id FROM dining_tables WHERE status='EMPTY' LIMIT 1",Long.class);
+        mvc.perform(get("/api/takeaway").header("Authorization",auth))
+                .andExpect(jsonPath("$.data[0].service").value("DINE_IN")).andExpect(jsonPath("$.data[0].stage").value("PENDING"));
+        mvc.perform(post(route).header("Authorization",auth).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"action\":\"ACCEPT\"}")).andExpect(status().isBadRequest());
+        String accept = "{\"action\":\"ACCEPT\",\"tableId\":"+table+"}";
+        mvc.perform(post(route).header("Authorization",auth).contentType(MediaType.APPLICATION_JSON).content(accept))
+                .andExpect(status().isOk());
+        entityManager.flush();
+        mvc.perform(post(route).header("Authorization",auth).contentType(MediaType.APPLICATION_JSON).content(accept))
+                .andExpect(status().isConflict());
+        mvc.perform(get("/api/takeaway").header("Authorization",auth)).andExpect(jsonPath("$.data[0].stage").value("SEATED"));
+        var pos = mvc.perform(get("/api/orders/active-by-table/"+table).header("Authorization",auth))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.note").value("Không cay"))
+                .andExpect(jsonPath("$.data.finalAmount").value(data.get("total").asDouble())).andReturn();
+        var order = json.readTree(pos.getResponse().getContentAsByteArray()).get("data").get("id");
+        var other = mvc.perform(post("/api/public/requests").contentType(MediaType.APPLICATION_JSON).content(body)).andReturn();
+        var second = "/api/takeaway/"+json.readTree(other.getResponse().getContentAsByteArray()).at("/data/id");
+        mvc.perform(post(second).header("Authorization",auth).contentType(MediaType.APPLICATION_JSON).content(accept))
+                .andExpect(status().isConflict());
+        mvc.perform(post(second).header("Authorization",auth).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"action\":\"REJECT\",\"reason\":\"Hết bàn\"}")).andExpect(status().isOk());
+        mvc.perform(post("/api/payments").header("Authorization",auth).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"paymentMethod\":\"CASH\",\"orderId\":"+order+",\"amountPaid\":"+data.get("total")+"}"))
+                .andExpect(status().isCreated());
+        entityManager.flush();
+        org.junit.jupiter.api.Assertions.assertEquals("EMPTY",db.queryForObject("SELECT status FROM dining_tables WHERE id=?",String.class,table));
+        mvc.perform(get("/api/takeaway").header("Authorization",auth)).andExpect(jsonPath("$.data[0].stage").value("REJECTED"))
+                .andExpect(jsonPath("$.data[1].stage").value("PAID"));
+    }
 
     @Test
     void rejectAndCancelWithoutPayment() throws Exception {

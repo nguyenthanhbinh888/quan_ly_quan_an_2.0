@@ -40,6 +40,8 @@ public class GuestRequestController {
     @PostMapping("/api/public/requests")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<?> submit(@Valid @RequestBody Submission input) {
+        if (input.kind() != Kind.CONTACT && !input.contact().matches("(?:0|\\+84)(?:[35789][0-9]{8}|2[0-9]{9})"))
+            throw new BadRequestException("Vui lòng nhập số điện thoại Việt Nam hợp lệ, bắt đầu bằng 0 hoặc +84.");
         if (input.kind() == Kind.ORDER) return submitOrder(input);
         String details = switch (input.kind()) {
             case ORDER -> throw invalid();
@@ -93,12 +95,13 @@ public class GuestRequestController {
         String code = pickup ? "MV-" + UUID.randomUUID().toString().replace("-", "").substring(0,16).toUpperCase() : null;
         db.update("INSERT INTO guest_requests(kind,customer_name,contact,details,tracking_code,pickup_at) VALUES ('ORDER',?,?,?,?,?)",
                 input.name().trim(), input.contact().trim(), details.toString().trim(), code, time);
-        if (!pickup) return ApiResponse.ok(true);
-        var id = db.queryForObject("SELECT id FROM guest_requests WHERE tracking_code=?", Long.class, code);
+        // The insert and this lookup share the same transaction and connection.
+        var id = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
         for (var line : lines) {
             db.update("INSERT INTO guest_request_items(request_id,menu_item_id,item_name,quantity,unit_price) VALUES (?,?,?,?,?)",
                     id,line.id(),line.name(),line.quantity(),line.price());
         }
+        if (!pickup) return ApiResponse.ok(Map.of("total",total,"id",id));
         return ApiResponse.ok(Map.of("code",code,"total",total,"id",id));
     }
 
@@ -108,6 +111,6 @@ public class GuestRequestController {
 
     @GetMapping("/api/guest-requests")
     public ApiResponse<List<Map<String,Object>>> recent() {
-        return ApiResponse.ok(db.queryForList("SELECT id,kind,customer_name,contact,details,created_at FROM guest_requests WHERE tracking_code IS NULL ORDER BY id DESC LIMIT 100"));
+        return ApiResponse.ok(db.queryForList("SELECT id,kind,customer_name,contact,details,created_at FROM guest_requests WHERE kind <> 'ORDER' ORDER BY id DESC LIMIT 100"));
     }
 }

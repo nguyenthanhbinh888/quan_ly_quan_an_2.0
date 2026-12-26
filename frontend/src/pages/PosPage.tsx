@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { PickupBoard } from './PickupBoard';
+import { PickupFeed } from '../context/Takeaway';
 import { useAuth } from '../context/AuthContext';
 import { DiningTable, DiningTableRequest, TableStatus } from '../types/table';
 import { Order } from '../types/order';
@@ -36,6 +37,7 @@ import {
 export const PosPage: React.FC = () => <PickupBoard tables={<TablePos />} />
 
 const TablePos: React.FC = () => {
+  const { openOrder } = React.useContext(PickupFeed)!;
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
 
@@ -103,6 +105,12 @@ const TablePos: React.FC = () => {
       setError(null);
       const data = await tableService.getAllTables();
       setTables(data);
+      if (openOrder.current) {
+        const target = data.find(t => t.currentOrderId === openOrder.current && t.status === 'OCCUPIED');
+        openOrder.current = undefined;
+        if (target) void handleOpenTableOrder(target);
+        else setError('Đơn đã thay đổi. Vui lòng kiểm tra sơ đồ bàn.');
+      }
     } catch (err: any) {
       setError(err?.message || 'Không thể tải danh sách bàn ăn');
     } finally {
