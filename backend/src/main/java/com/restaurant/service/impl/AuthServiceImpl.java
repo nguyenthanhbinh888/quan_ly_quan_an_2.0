@@ -49,10 +49,28 @@ public class AuthServiceImpl implements AuthService {
             throw new BadRequestException("Tài khoản của bạn đã bị khóa hoặc ngừng hoạt động");
         }
 
-        String token = jwtTokenProvider.generateToken(user.getUsername(), user.getRole().name());
+        String token = jwtTokenProvider.generateToken(user.getUsername(), user.getRole().name(), user.getPasswordVersion());
         long expiresIn = jwtTokenProvider.getJwtExpirationMs();
 
         return new LoginResponse(token, expiresIn, UserResponse.fromEntity(user));
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(String username, String currentPassword, String newPassword) {
+        var user = userRepository.findForUpdateByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản"));
+        if (currentPassword == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BadRequestException("Mật khẩu hiện tại không đúng.");
+        }
+        if (newPassword == null || newPassword.strip().length() < 12
+                || newPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new BadRequestException("Mật khẩu mới cần ít nhất 12 ký tự và tối đa 72 byte UTF-8.");
+        }
+        if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
+            throw new BadRequestException("Mật khẩu mới phải khác mật khẩu hiện tại.");
+        }
+        user.changePassword(passwordEncoder.encode(newPassword));
     }
 
     @Override

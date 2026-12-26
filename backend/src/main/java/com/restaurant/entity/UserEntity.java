@@ -18,6 +18,18 @@ public class UserEntity {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    @Column(name = "password_version", nullable = false)
+    private int passwordVersion;
+
+    public int getPasswordVersion() {
+        return passwordVersion;
+    }
+
+    public void changePassword(String hash) {
+        passwordHash = hash;
+        passwordVersion++;
+    }
+
     @Column(name = "full_name", nullable = false, length = 100)
     private String fullName;
 

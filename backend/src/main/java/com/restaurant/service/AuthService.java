@@ -7,4 +7,5 @@ import com.restaurant.dto.response.UserResponse;
 public interface AuthService {
     LoginResponse login(LoginRequest request);
     UserResponse getCurrentUser(String username);
+    void changePassword(String username, String currentPassword, String newPassword);
 }

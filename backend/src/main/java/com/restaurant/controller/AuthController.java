@@ -27,6 +27,15 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok("Đăng nhập thành công", response));
     }
 
+    public record PasswordChange(String currentPassword, String newPassword) {}
+
+    @PostMapping("/change-password")
+    public ApiResponse<Boolean> changePassword(@AuthenticationPrincipal UserDetails principal,
+                                               @RequestBody PasswordChange input) {
+        authService.changePassword(principal.getUsername(), input.currentPassword(), input.newPassword());
+        return ApiResponse.ok(true);
+    }
+
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(@AuthenticationPrincipal UserDetails userDetails) {
         UserResponse response = authService.getCurrentUser(userDetails.getUsername());

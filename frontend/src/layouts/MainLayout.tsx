@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { ChangePasswordModal } from '../components/ChangePasswordModal'
 import { PickupFeed, usePickupFeed } from '../context/Takeaway'
 import { useAuth } from '../context/AuthContext'
 import { useRouter } from '../context/RouterContext'
@@ -19,6 +20,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
   const { user, isAdmin, logout } = useAuth()
   const { path, navigate } = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
   const feed = usePickupFeed()
 
   const menuItems = [
@@ -122,6 +124,10 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
           </nav>
 
           <div className="sidebar-footer">
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => {
+              setSidebarOpen(false)
+              setPasswordOpen(true)
+            }}>Đổi mật khẩu</button>
             <div className="system-status-indicator">
               <span className="status-ping-dot" />
               <span>Hệ thống trực tuyến</span>
@@ -145,6 +151,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
           <PickupFeed.Provider value={feed}>{children}</PickupFeed.Provider>
         </main>
       </div>
+      {passwordOpen && <ChangePasswordModal onClose={() => setPasswordOpen(false)} />}
     </div>
   )
 }

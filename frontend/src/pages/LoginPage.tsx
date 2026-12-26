@@ -10,6 +10,8 @@ export const LoginPage: React.FC = () => {
   const { navigate } = useRouter()
 
   const [username, setUsername] = useState('')
+  const [changed] = useState(() => sessionStorage.getItem('passwordChanged') === 'true')
+  React.useEffect(() => { sessionStorage.removeItem('passwordChanged') }, [])
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -57,6 +59,11 @@ export const LoginPage: React.FC = () => {
           <p className="login-subtitle">Hệ thống quản lý quán ăn & điều hành quầy thu ngân</p>
         </div>
 
+        {changed && !errorMessage && (
+          <div className="alert alert-success" role="status">
+            Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới.
+          </div>
+        )}
         {errorMessage && (
           <div className="alert alert-danger" role="alert">
             <IconAlertCircle size={18} />

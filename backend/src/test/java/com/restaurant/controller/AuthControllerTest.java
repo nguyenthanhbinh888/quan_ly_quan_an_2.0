@@ -26,6 +26,43 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class AuthControllerTest {
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"admin", "staff01"})
+    @org.springframework.transaction.annotation.Transactional
+    void changesPasswordAndRevokesSessions(String username) throws Exception {
+        String oldLogin = objectMapper.writeValueAsString(new LoginRequest(username, "Admin123@"));
+        String newLogin = objectMapper.writeValueAsString(new LoginRequest(username, "BetterPassword123!"));
+        String token = loginToken(oldLogin);
+        String endpoint = "/api/auth/change-password";
+        for (String body : new String[]{
+                """
+                {"currentPassword":"wrong","newPassword":"BetterPassword123!"}
+                """,
+                """
+                {"currentPassword":"Admin123@","newPassword":"short"}
+                """}) {
+            mockMvc.perform(post(endpoint).header("Authorization", token)
+                    .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        mockMvc.perform(post(endpoint).header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                {"currentPassword":"Admin123@","newPassword":"BetterPassword123!"}
+                """)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/auth/me").header("Authorization", token))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(oldLogin))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/auth/me").header("Authorization", loginToken(newLogin)))
+                .andExpect(status().isOk());
+    }
+
+    private String loginToken(String body) throws Exception {
+        var result = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andReturn();
+        return "Bearer " + objectMapper.readTree(result.getResponse().getContentAsString()).at("/data/token").asText();
+    }
+
     @Autowired
     private MockMvc mockMvc;
 

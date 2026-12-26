@@ -29,34 +29,29 @@ public class JwtTokenProvider {
     }
 
     public String generateToken(String username, String role) {
+        return generateToken(username, role, 0);
+    }
+
+    public String generateToken(String username, String role, int passwordVersion) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
         return Jwts.builder()
                 .subject(username)
                 .claim("role", role)
+                .claim("pv", passwordVersion)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(signingKey)
                 .compact();
     }
 
-    public String getUsernameFromToken(String token) {
-        Claims claims = Jwts.parser()
-                .verifyWith(signingKey)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-        return claims.getSubject();
-    }
-
-    public boolean validateToken(String token) {
+    public Claims verifiedClaims(String token) {
         try {
-            Jwts.parser()
+            return Jwts.parser()
                     .verifyWith(signingKey)
                     .build()
-                    .parseSignedClaims(token);
-            return true;
+                    .parseSignedClaims(token).getPayload();
         } catch (SignatureException ex) {
             log.warn("Invalid JWT signature");
         } catch (MalformedJwtException ex) {
@@ -68,7 +63,7 @@ public class JwtTokenProvider {
         } catch (IllegalArgumentException ex) {
             log.warn("JWT claims string is empty");
         }
-        return false;
+        return null;
     }
 
     public long getJwtExpirationMs() {
